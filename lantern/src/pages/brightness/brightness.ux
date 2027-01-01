@@ -57,6 +57,7 @@
     height: 330px;
     border-radius: 36px;
     background-color: #3a3a3a;
+    overflow: hidden;
   }
   .fill {
     position: absolute;

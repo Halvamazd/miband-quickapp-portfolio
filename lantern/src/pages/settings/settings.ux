@@ -17,6 +17,9 @@
       <div class="row" style="left: {{xb}}px;" onclick="goBright">
         <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
       </div>
+      <div if="{{lampView}}" class="row" style="left: {{xt}}px;" onclick="goColor">
+        <div class="rowInner"><text class="rowLabel">自定义颜色</text><text class="rowArrow">›</text></div>
+      </div>
       <div class="row" style="left: {{xk}}px;" onclick="toggleKeep">
         <div class="rowInner">
           <text class="rowLabel">屏幕常亮</text>
@@ -141,6 +144,7 @@
       xk: 336,
       xp: 336,
       xa: 336,
+      xt: 336,
       modeName: '彩灯',
       lampView: false,
       lockOn: false,
@@ -191,6 +195,7 @@
       this.xk = 0;
       this.xp = 0;
       this.xa = 0;
+      this.xt = 0;
       this._animDone = true;
     },
     onBackPress() {
@@ -258,6 +263,7 @@
       this.xk = 336;
       this.xp = 336;
       this.xa = 336;
+      this.xt = 336;
       var lamp = this.lampView;
       var t0 = Date.now();
       var calc = function (t, start) {
@@ -266,7 +272,7 @@
         if (p > 1) { p = 1; }
         return 336 * (1 - easeOut(p));
       };
-      var end = lamp ? 590 : 690;
+      var end = lamp ? 640 : 690;
       var step = function () {
         try {
           var t = Date.now() - t0;
@@ -276,9 +282,10 @@
           if (lamp) {
             that.gx = calc(t, 110);
             that.xb = calc(t, 160);
-            that.xk = calc(t, 210);
-            that.xp = calc(t, 260);
-            that.xa = calc(t, 310);
+            that.xt = calc(t, 210);
+            that.xk = calc(t, 260);
+            that.xp = calc(t, 310);
+            that.xa = calc(t, 360);
           } else {
             that.gx = calc(t, 110);
             that.xc = calc(t, 160);
@@ -317,6 +324,7 @@
           that.xk = 336 * e;
           that.xp = 336 * e;
           that.xa = 336 * e;
+          that.xt = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {

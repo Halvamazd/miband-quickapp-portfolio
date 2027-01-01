@@ -12,6 +12,7 @@
       autoColorLock: true,
       ecoMode: false,
       slideBright: true,
+      lampTemp: 'natural',
       mode: 'color',
       resetMain: false
     }
@@ -32,6 +33,7 @@
             if (typeof p.autoColorLock === 'boolean') { L.autoColorLock = p.autoColorLock; }
             if (typeof p.ecoMode === 'boolean') { L.ecoMode = p.ecoMode; }
             if (typeof p.slideBright === 'boolean') { L.slideBright = p.slideBright; }
+            if (typeof p.lampTemp === 'string') { L.lampTemp = p.lampTemp; }
             if (typeof p.mode === 'string') { L.mode = p.mode; }
           } catch (e) {}
         },

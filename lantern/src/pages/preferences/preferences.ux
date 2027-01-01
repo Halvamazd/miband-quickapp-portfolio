@@ -248,6 +248,7 @@
               if (typeof p.autoColorLock === 'boolean') { S.autoColorLock = p.autoColorLock; }
               if (typeof p.ecoMode === 'boolean') { S.ecoMode = p.ecoMode; }
               if (typeof p.slideBright === 'boolean') { S.slideBright = p.slideBright; }
+              if (typeof p.lampTemp === 'string') { S.lampTemp = p.lampTemp; }
               if (typeof p.mode === 'string') { S.mode = p.mode; }
               that.syncState();
             } catch (e) {}
@@ -266,6 +267,7 @@
             autoColorLock: S.autoColorLock !== false,
             ecoMode: S.ecoMode === true,
             slideBright: S.slideBright !== false,
+            lampTemp: S.lampTemp || 'natural',
             mode: S.mode === 'lamp' ? 'lamp' : 'color'
           }),
           success: function () {},

@@ -2,6 +2,7 @@
   <div class="root" style="background-color: {{bgColor}};" ontouchstart="onTouchStart" ontouchmove="onTouchMove" ontouchend="onTouchEnd">
     <div if="{{ballOn}}" class="ball" style="left: {{bx}}px; top: {{by}}px; width: {{bw}}px; height: {{bw}}px; background-color: {{ballColor}};"></div>
     <text if="{{showHint}}" class="hint">点击/长按 屏幕</text>
+    <text if="{{showPct}}" class="pct" style="color: {{numColor}};">{{pctText}}</text>
     <div if="{{maskOn}}" class="mask" style="left: {{mx}}px; top: {{my}}px; width: {{mr2}}px; height: {{mr2}}px;"></div>
   </div>
 </template>
@@ -22,6 +23,14 @@
   .hint {
     color: #ffffff;
     font-size: 28px;
+  }
+  .pct {
+    position: absolute;
+    left: 0;
+    top: 154px;
+    width: 336px;
+    text-align: center;
+    font-size: 96px;
   }
   .mask {
     position: absolute;
@@ -65,6 +74,29 @@
     return s;
   }
 
+  function dimHex(h, f) {
+    var r = parseInt(h.substr(1, 2), 16);
+    var g = parseInt(h.substr(3, 2), 16);
+    var b = parseInt(h.substr(5, 2), 16);
+    r = Math.round(r * f);
+    g = Math.round(g * f);
+    b = Math.round(b * f);
+    return '#' + hex2(r) + hex2(g) + hex2(b);
+  }
+
+  function mixHex(a, b, t) {
+    var ar = parseInt(a.substr(1, 2), 16);
+    var ag = parseInt(a.substr(3, 2), 16);
+    var ab = parseInt(a.substr(5, 2), 16);
+    var br = parseInt(b.substr(1, 2), 16);
+    var bg = parseInt(b.substr(3, 2), 16);
+    var bb = parseInt(b.substr(5, 2), 16);
+    var r = Math.round(ar + (br - ar) * t);
+    var g = Math.round(ag + (bg - ag) * t);
+    var bl = Math.round(ab + (bb - ab) * t);
+    return '#' + hex2(r) + hex2(g) + hex2(bl);
+  }
+
   function hslToRgb(h, s, l) {
     h = h % 360;
     if (h < 0) { h += 360; }
@@ -87,6 +119,9 @@
     private: {
       bgColor: '#000000',
       showHint: true,
+      showPct: false,
+      pctText: '',
+      numColor: '#cccccc',
       ballOn: false,
       bx: 0,
       by: 0,
@@ -125,6 +160,43 @@
       var S = this.getS();
       return S && S.mode === 'lamp';
     },
+    lampColor() {
+      var S = this.getS();
+      var k = S.lampTemp || 'natural';
+      if (k === 'warm') { return '#FFD8A8'; }
+      if (k === 'cool') { return '#F2F7FF'; }
+      return '#FFF1DC';
+    },
+    syncLampColor() {
+      try {
+        if (!this.isLamp()) { return; }
+        var target = this.lampColor();
+        this.numColor = dimHex(target, 0.82);
+        if (this.bgColor === '#000000') { return; }
+        if (this.bgColor.toLowerCase() === target.toLowerCase()) { return; }
+        this.fadeToColor(target);
+      } catch (e) {}
+    },
+    fadeToColor(target) {
+      try {
+        var from = this.bgColor;
+        var t0 = Date.now();
+        var that = this;
+        if (this._fadeT) { clearTimeout(this._fadeT); }
+        var step = function () {
+          var p = (Date.now() - t0) / 300;
+          if (p > 1) { p = 1; }
+          that.bgColor = mixHex(from, target, p);
+          if (p < 1) {
+            that._fadeT = setTimeout(step, 16);
+          } else {
+            that.bgColor = target;
+            that._fadeT = null;
+          }
+        };
+        step();
+      } catch (e) {}
+    },
     slideOn() {
       var S = this.getS();
       return S.slideBright !== false;
@@ -159,10 +231,10 @@
       this._playing = false;
       this.ballOn = false;
       this.maskOn = false;
+      this.showPct = false;
       var S = this.getS();
       if (S.resetMain) {
         S.resetMain = false;
-        S.pendingColor = '';
         this.finishNow();
         this.bgColor = '#000000';
         this.showHint = true;
@@ -173,7 +245,7 @@
       this._settleT = setTimeout(function () { that0._settled = true; }, ecoNow ? 0 : 380);
       this._lock = S.lockColor;
       var that = this;
-      if (S.mode === 'lamp') { this.refreshBrightness(); }
+      if (S.mode === 'lamp') { this.refreshBrightness(); this.syncLampColor(); }
       if (S.keepOn) {
         try { brightness.setKeepScreenOn({ keepScreenOn: true, success: function () {}, fail: function () {} }); } catch (e) {}
       }
@@ -204,9 +276,11 @@
       this._moved = false;
       this._lpFired = false;
       this._swY0 = p.clientY;
-      this._swOn = this.isLamp() && this.bgColor === '#ffffff' && this.slideOn() && !this._playing;
+      this._swOn = this.isLamp() && this.bgColor !== '#000000' && this.slideOn() && !this._playing;
       this._swLast = 0;
       this._swVal = -1;
+      this._swBucket = -1;
+      this.showPct = false;
       this._swManual = false;
       this._swManualPending = false;
       this._swManualCb = null;
@@ -242,9 +316,11 @@
         this.applySwipe(pe, true);
         if (this._swVal >= 0) { this._bVal = this._swVal; }
         this._swOn = false;
+        this.showPct = false;
         return;
       }
       this._swOn = false;
+      this.showPct = false;
       if (this._moved) { return; }
       if (this._navLock || this._playing) { return; }
       var dt = Date.now() - this._t0;
@@ -410,6 +486,16 @@
         if (pct > 100) { pct = 100; }
         var val = Math.round(pct * 2.55);
         this._swVal = val;
+        var ip = Math.round(pct);
+        this.pctText = (ip >= 100) ? 'Max' : String(ip);
+        this.showPct = true;
+        var bucket = Math.floor(pct / 5);
+        if (this._swBucket < 0) {
+          this._swBucket = bucket;
+        } else if (bucket !== this._swBucket) {
+          this._swBucket = bucket;
+          try { vibrator.vibrate({ mode: 'short' }); } catch (evb) {}
+        }
         var now = Date.now();
         if (!force && this._swLast && now - this._swLast < 70) { return; }
         this._swLast = now;
@@ -430,14 +516,14 @@
       try {
         if (this._playing) { return; }
         this.showHint = false;
-        if (this.bgColor === '#ffffff') {
+        if (this.bgColor === '#000000') {
+          this.paint(x, y, this.lampColor());
+        } else {
           if (this.isEco()) {
             this.bgColor = '#000000';
             return;
           }
           this.collapse(x, y);
-        } else {
-          this.paint(x, y, '#ffffff');
         }
       } catch (e) {}
     },
@@ -452,12 +538,12 @@
           x * x + (SCREEN_H - y) * (SCREEN_H - y),
           (SCREEN_W - x) * (SCREEN_W - x) + (SCREEN_H - y) * (SCREEN_H - y)
         )) + 3, MAX_R);
-        this.ballColor = '#ffffff';
+        this.ballColor = this.bgColor;
         this.bx = x;
         this.by = y;
         this.bw = 0;
         this.ballOn = true;
-        this._anim = { x: x, y: y, r: 0, rMax: rMax, color: '#ffffff', state: 'cover', t0: Date.now() };
+        this._anim = { x: x, y: y, r: 0, rMax: rMax, color: this.bgColor, state: 'cover', t0: Date.now() };
         this._playing = true;
         var that = this;
         var step = function () {

@@ -12,7 +12,7 @@
       </div>
       <div class="row" style="margin-top: 20px; left: {{x1}}px;" onclick="pickLamp">
         <div class="rowInner">
-          <text class="rowLabel">台灯模式</text>
+          <text class="rowLabel">台灯</text>
           <text class="check">{{checkLamp}}</text>
         </div>
       </div>
@@ -169,6 +169,7 @@
             autoColorLock: S.autoColorLock !== false,
             ecoMode: S.ecoMode === true,
             slideBright: S.slideBright !== false,
+            lampTemp: S.lampTemp || 'natural',
             mode: S.mode === 'lamp' ? 'lamp' : 'color'
           }),
           success: function () {},
