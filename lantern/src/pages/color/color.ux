@@ -27,7 +27,7 @@
   .title {
     position: absolute;
     left: 0;
-    top: 28px;
+    top: 30px;
     width: 336px;
     text-align: center;
     color: #ffffff;

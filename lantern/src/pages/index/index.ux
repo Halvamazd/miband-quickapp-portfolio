@@ -40,6 +40,7 @@
   var ENTER_MS = 160;
   var PAUSE_MS = 180;
   var GROW_MS = 620;
+  var CLOSE_MS = 207;
   var START_R = 20;
   var MAX_R = 650;
   var STEP_MS = 16;
@@ -124,6 +125,30 @@
       var S = this.getS();
       return S && S.mode === 'lamp';
     },
+    slideOn() {
+      var S = this.getS();
+      return S.slideBright !== false;
+    },
+    refreshBrightness() {
+      var that = this;
+      try {
+        brightness.getValue({
+          success: function (res) {
+            try {
+              var raw = res && res.value;
+              if (raw === undefined || raw === null || raw === '') { return; }
+              var v = Number(raw);
+              if (!isFinite(v)) { return; }
+              if (v < 0) { v = 0; }
+              if (v > 255) { v = 255; }
+              that._bVal = Math.round(v);
+              if (that._swOn && !that._moved) { that._swBase = that._bVal; }
+            } catch (e2) {}
+          },
+          fail: function () {}
+        });
+      } catch (e) {}
+    },
     onShow() {
       this._settled = false;
       var that0 = this;
@@ -148,6 +173,7 @@
       this._settleT = setTimeout(function () { that0._settled = true; }, ecoNow ? 0 : 380);
       this._lock = S.lockColor;
       var that = this;
+      if (S.mode === 'lamp') { this.refreshBrightness(); }
       if (S.keepOn) {
         try { brightness.setKeepScreenOn({ keepScreenOn: true, success: function () {}, fail: function () {} }); } catch (e) {}
       }
@@ -177,6 +203,14 @@
       this._sy = p.clientY;
       this._moved = false;
       this._lpFired = false;
+      this._swY0 = p.clientY;
+      this._swOn = this.isLamp() && this.bgColor === '#ffffff' && this.slideOn();
+      this._swLast = 0;
+      this._swVal = -1;
+      if (this._swOn) {
+        this._swBase = (typeof this._bVal === 'number') ? this._bVal : 255;
+        this.refreshBrightness();
+      }
       if (this._navLock || this._playing) { return; }
       var that = this;
       this._lp = setTimeout(function () {
@@ -194,11 +228,20 @@
         this._moved = true;
         this.clearLp();
       }
+      this.applySwipe(p, false);
     },
     onTouchEnd(e) {
       if (!this._settled) { return; }
       this.clearLp();
       if (this._lpFired) { this._lpFired = false; return; }
+      if (this._swOn && this._moved) {
+        var pe = this.getPoint(e);
+        this.applySwipe(pe, true);
+        if (this._swVal >= 0) { this._bVal = this._swVal; }
+        this._swOn = false;
+        return;
+      }
+      this._swOn = false;
       if (this._moved) { return; }
       if (this._navLock || this._playing) { return; }
       var dt = Date.now() - this._t0;
@@ -315,6 +358,26 @@
         setMax();
       }
     },
+    applySwipe(p, force) {
+      try {
+        if (!this._swOn) { return; }
+        if (!this._moved && !force) { return; }
+        if (!p) { return; }
+        var dy = this._swY0 - p.clientY;
+        var base = (typeof this._swBase === 'number') ? this._swBase : 255;
+        var pct = base / 255 * 100 + dy / SCREEN_H * 100;
+        if (pct < 10) { pct = 10; }
+        if (pct > 100) { pct = 100; }
+        var val = Math.round(pct * 2.55);
+        this._swVal = val;
+        var now = Date.now();
+        if (!force && this._swLast && now - this._swLast < 70) { return; }
+        this._swLast = now;
+        try {
+          brightness.setValue({ value: val, success: function () {}, fail: function () {} });
+        } catch (e2) {}
+      } catch (e) {}
+    },
     lampTap(x, y) {
       try {
         if (this._playing) { return; }
@@ -355,7 +418,7 @@
             if (!a) { return; }
             var t = Date.now() - a.t0;
             if (a.state === 'cover') {
-              var p1 = t / GROW_MS;
+              var p1 = t / CLOSE_MS;
               if (p1 > 1) { p1 = 1; }
               a.r = a.rMax * easeOut(p1);
               if (p1 >= 1) {
@@ -364,7 +427,7 @@
                 a.t0 = Date.now();
               }
             } else {
-              var p2 = t / GROW_MS;
+              var p2 = t / CLOSE_MS;
               if (p2 > 1) { p2 = 1; }
               a.r = a.rMax * (1 - easeOut(p2));
               if (p2 >= 1) {

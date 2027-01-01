@@ -1,48 +1,35 @@
 <template>
   <div class="root" ontouchstart="onTouchStart" ontouchend="onTouchEnd">
-    <div class="titleBar" style="left: {{titleX}}px; top: 32px;">
+    <div class="titleBar" style="left: {{titleX}}px; top: 30px;">
       <div class="titleInner"><text class="title">设置</text></div>
     </div>
-    <text class="group" style="left: {{gx}}px; top: 80px;">—— {{modeName}} ——</text>
-    <div if="{{!lampView}}" class="row" style="left: {{x0}}px; top: 112px;" onclick="goColor">
-      <div class="rowInner"><text class="rowLabel">自定义颜色</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{!lampView}}" class="row" style="left: {{x1}}px; top: 168px;" onclick="toggleLock">
-      <div class="rowInner">
-        <text class="rowLabel">锁定当前颜色</text>
-        <div class="track" style="background-color: {{lockBg}};"><div class="dot" style="left: {{lockDotX}}px;"></div></div>
+    <scroll class="scroll" scroll-y="true" style="left: {{cx}}px;">
+      <text class="group">—— {{modeName}} ——</text>
+      <div if="{{!lampView}}" class="row" onclick="goColor">
+        <div class="rowInner"><text class="rowLabel">自定义颜色</text><text class="rowArrow">›</text></div>
       </div>
-    </div>
-    <div if="{{!lampView}}" class="row" style="left: {{x2}}px; top: 224px;" onclick="goBright">
-      <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{!lampView}}" class="row" style="left: {{x3}}px; top: 280px;" onclick="toggleKeep">
-      <div class="rowInner">
-        <text class="rowLabel">屏幕常亮</text>
-        <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
+      <div if="{{!lampView}}" class="row" onclick="toggleLock">
+        <div class="rowInner">
+          <text class="rowLabel">锁定当前颜色</text>
+          <div class="track" style="background-color: {{lockBg}};"><div class="dot" style="left: {{lockDotX}}px;"></div></div>
+        </div>
       </div>
-    </div>
-    <div if="{{!lampView}}" class="row" style="left: {{x4}}px; top: 336px;" onclick="goPrefs">
-      <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{!lampView}}" class="row" style="left: {{x5}}px; top: 392px;" onclick="goAbout">
-      <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{lampView}}" class="row" style="left: {{x0}}px; top: 112px;" onclick="goBright">
-      <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{lampView}}" class="row" style="left: {{x1}}px; top: 188px;" onclick="toggleKeep">
-      <div class="rowInner">
-        <text class="rowLabel">屏幕常亮</text>
-        <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
+      <div class="row" onclick="goBright">
+        <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
       </div>
-    </div>
-    <div if="{{lampView}}" class="row" style="left: {{x2}}px; top: 264px;" onclick="goPrefs">
-      <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
-    </div>
-    <div if="{{lampView}}" class="row" style="left: {{x3}}px; top: 340px;" onclick="goAbout">
-      <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
-    </div>
+      <div class="row" onclick="toggleKeep">
+        <div class="rowInner">
+          <text class="rowLabel">屏幕常亮</text>
+          <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
+        </div>
+      </div>
+      <div class="row" onclick="goPrefs">
+        <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
+      </div>
+      <div class="row" onclick="goAbout">
+        <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
+      </div>
+    </scroll>
     <text if="{{msg}}" class="msg">{{msg}}</text>
   </div>
 </template>
@@ -53,6 +40,7 @@
     height: 480px;
     position: relative;
     background-color: #000000;
+    overflow: hidden;
   }
   .titleBar {
     position: absolute;
@@ -69,15 +57,20 @@
     color: #ffffff;
     font-size: 30px;
   }
-  .group {
+  .scroll {
     position: absolute;
+    top: 82px;
     width: 336px;
+    height: 386px;
+  }
+  .group {
+    width: 336px;
+    height: 38px;
     text-align: center;
     color: #8a8a8a;
     font-size: 18px;
   }
   .row {
-    position: absolute;
     width: 336px;
     height: 56px;
     align-items: center;
@@ -135,13 +128,7 @@
   export default {
     private: {
       titleX: -336,
-      gx: 336,
-      x0: 336,
-      x1: 336,
-      x2: 336,
-      x3: 336,
-      x4: 336,
-      x5: 336,
+      cx: 336,
       modeName: '彩灯',
       lampView: false,
       lockOn: false,
@@ -185,13 +172,7 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
-      this.gx = 0;
-      this.x0 = 0;
-      this.x1 = 0;
-      this.x2 = 0;
-      this.x3 = 0;
-      this.x4 = 0;
-      this.x5 = 0;
+      this.cx = 0;
       this._animDone = true;
     },
     onBackPress() {
@@ -251,40 +232,21 @@
     },
     startList() {
       var that = this;
-      var n = this.lampView ? 4 : 6;
       this.titleX = -336;
-      this.gx = 336;
-      this.x0 = 336;
-      this.x1 = 336;
-      this.x2 = 336;
-      this.x3 = 336;
-      this.x4 = 336;
-      this.x5 = 336;
+      this.cx = 336;
       var t0 = Date.now();
       var step = function () {
         try {
-          var t = Date.now() - t0;
-          var all = true;
-          var tp = t / 320;
-          if (tp > 1) { tp = 1; }
-          var ex = easeOut(tp);
-          that.titleX = -336 * (1 - ex);
-          that.gx = 336 * (1 - ex);
-          if (tp < 1) { all = false; }
-          for (var i = 0; i < n; i++) {
-            var p = (t - (120 + i * 55)) / 280;
-            if (p < 0) { p = 0; }
-            if (p > 1) { p = 1; }
-            var x = 336 * (1 - easeOut(p));
-            if (i === 0) { that.x0 = x; }
-            if (i === 1) { that.x1 = x; }
-            if (i === 2) { that.x2 = x; }
-            if (i === 3) { that.x3 = x; }
-            if (i === 4) { that.x4 = x; }
-            if (i === 5) { that.x5 = x; }
-            if (p < 1) { all = false; }
+          var p = (Date.now() - t0) / 300;
+          if (p > 1) { p = 1; }
+          var e = easeOut(p);
+          that.titleX = -336 * (1 - e);
+          that.cx = 336 * (1 - e);
+          if (p < 1) {
+            that._listT = setTimeout(step, 16);
+          } else {
+            that._animDone = true;
           }
-          if (!all) { that._listT = setTimeout(step, 16); } else { that._animDone = true; }
         } catch (e) {}
       };
       step();
@@ -298,17 +260,11 @@
       var t0 = Date.now();
       var step = function () {
         try {
-          var p = (Date.now() - t0) / 280;
+          var p = (Date.now() - t0) / 260;
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
-          that.gx = 336 * e;
-          that.x0 = 336 * e;
-          that.x1 = 336 * e;
-          that.x2 = 336 * e;
-          that.x3 = 336 * e;
-          that.x4 = 336 * e;
-          that.x5 = 336 * e;
+          that.cx = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {

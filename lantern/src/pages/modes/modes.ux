@@ -1,18 +1,20 @@
 <template>
   <div class="root" ontouchstart="onTouchStart" ontouchend="onTouchEnd">
-    <div class="titleBar" style="left: {{titleX}}px; top: 36px;">
+    <div class="titleBar" style="left: {{titleX}}px; top: 30px;">
       <div class="titleInner"><text class="title">切换模式</text></div>
     </div>
-    <div class="row" style="left: {{x0}}px; top: 124px;" onclick="pickColor">
-      <div class="rowInner">
-        <text class="rowLabel">彩灯</text>
-        <text class="check">{{checkColor}}</text>
+    <div class="wrap" style="left: {{cx}}px;">
+      <div class="row" onclick="pickColor">
+        <div class="rowInner">
+          <text class="rowLabel">彩灯</text>
+          <text class="check">{{checkColor}}</text>
+        </div>
       </div>
-    </div>
-    <div class="row" style="left: {{x1}}px; top: 200px;" onclick="pickLamp">
-      <div class="rowInner">
-        <text class="rowLabel">台灯模式</text>
-        <text class="check">{{checkLamp}}</text>
+      <div class="row" style="margin-top: 20px;" onclick="pickLamp">
+        <div class="rowInner">
+          <text class="rowLabel">台灯模式</text>
+          <text class="check">{{checkLamp}}</text>
+        </div>
       </div>
     </div>
     <text class="note">点击即可切换</text>
@@ -42,8 +44,12 @@
     color: #ffffff;
     font-size: 30px;
   }
-  .row {
+  .wrap {
     position: absolute;
+    top: 120px;
+    width: 336px;
+  }
+  .row {
     width: 336px;
     height: 56px;
     align-items: center;
@@ -87,13 +93,12 @@
   export default {
     private: {
       titleX: -336,
-      x0: 336,
-      x1: 336,
+      cx: 336,
       checkColor: '',
       checkLamp: ''
     },
     onInit() {
-      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
+      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, slideBright: true, mode: 'color' };
       this._nav = false;
       this._leaving = false;
       this._animDone = false;
@@ -126,7 +131,7 @@
       try {
         var d = this.$app.$def.data;
         if (!d.lantern) {
-          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
+          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, slideBright: true, mode: 'color' };
         }
         return d.lantern;
       } catch (e) {
@@ -146,8 +151,7 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
-      this.x0 = 0;
-      this.x1 = 0;
+      this.cx = 0;
       this._animDone = true;
     },
     persist() {
@@ -159,6 +163,7 @@
             autoMaxBright: S.autoMaxBright !== false,
             autoColorLock: S.autoColorLock !== false,
             ecoMode: S.ecoMode === true,
+            slideBright: S.slideBright !== false,
             mode: S.mode === 'lamp' ? 'lamp' : 'color'
           }),
           success: function () {},
@@ -198,27 +203,20 @@
     startList() {
       var that = this;
       this.titleX = -336;
-      this.x0 = 336;
-      this.x1 = 336;
+      this.cx = 336;
       var t0 = Date.now();
       var step = function () {
         try {
-          var t = Date.now() - t0;
-          var all = true;
-          var tp = t / 320;
-          if (tp > 1) { tp = 1; }
-          that.titleX = -336 * (1 - easeOut(tp));
-          if (tp < 1) { all = false; }
-          for (var i = 0; i < 2; i++) {
-            var p = (t - (120 + i * 60)) / 280;
-            if (p < 0) { p = 0; }
-            if (p > 1) { p = 1; }
-            var x = 336 * (1 - easeOut(p));
-            if (i === 0) { that.x0 = x; }
-            if (i === 1) { that.x1 = x; }
-            if (p < 1) { all = false; }
+          var p = (Date.now() - t0) / 300;
+          if (p > 1) { p = 1; }
+          var e = easeOut(p);
+          that.titleX = -336 * (1 - e);
+          that.cx = 336 * (1 - e);
+          if (p < 1) {
+            that._listT = setTimeout(step, 16);
+          } else {
+            that._animDone = true;
           }
-          if (!all) { that._listT = setTimeout(step, 16); } else { that._animDone = true; }
         } catch (e) {}
       };
       step();
@@ -232,12 +230,11 @@
       var t0 = Date.now();
       var step = function () {
         try {
-          var p = (Date.now() - t0) / 280;
+          var p = (Date.now() - t0) / 260;
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
-          that.x0 = 336 * e;
-          that.x1 = 336 * e;
+          that.cx = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {
