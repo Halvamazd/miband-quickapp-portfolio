@@ -19,12 +19,12 @@
           <image class="bigIcon" src="/common/images/logo.png"></image>
         </div>
       </div>
-      <text class="dev" style="top: 272px;">「Halvamazd」开发</text>
-      <text class="dev" style="top: 302px;">苦苦子134</text>
-      <text class="h2" style="top: 342px;">说明</text>
-      <text class="note" style="top: 374px;">目标机型为9 Pro，其他机型未兼容验证</text>
-      <text class="note" style="top: 398px;">为爱发电，本作品已开源到 Github：</text>
-      <text class="link" style="top: 422px;">Halvamazd/miband-quickapp-portfolio</text>
+      <text class="h2" style="top: 268px;">「Halvamazd」开发</text>
+      <text class="note" style="top: 296px;">苦苦子134</text>
+      <text class="h2" style="top: 328px;">说明</text>
+      <text class="note" style="top: 356px;">目标机型为9 Pro，其他机型未兼容验证</text>
+      <text class="note" style="top: 380px;">为爱发电，本作品已开源到 Github：</text>
+      <text class="link" style="top: 404px;">Halvamazd/miband-quickapp-portfolio</text>
     </div>
   </div>
 </template>
@@ -88,24 +88,20 @@
   }
   .iconMask {
     position: absolute;
-    left: 184px;
-    top: 68px;
-    width: 112px;
-    height: 112px;
+    left: 156px;
+    top: 38px;
+    width: 186px;
+    height: 186px;
+    border-radius: 93px;
     overflow: hidden;
   }
   .bigIcon {
     position: absolute;
-    left: -112px;
-    top: -112px;
-    width: 224px;
-    height: 224px;
-  }
-  .dev {
-    position: absolute;
-    left: 28px;
-    color: #ffffff;
-    font-size: 21px;
+    left: 0;
+    top: 0;
+    width: 320px;
+    height: 320px;
+    opacity: 0.5;
   }
   .h2 {
     position: absolute;
