@@ -204,7 +204,7 @@
       this._moved = false;
       this._lpFired = false;
       this._swY0 = p.clientY;
-      this._swOn = this.isLamp() && this.bgColor === '#ffffff' && this.slideOn();
+      this._swOn = this.isLamp() && this.bgColor === '#ffffff' && this.slideOn() && !this._playing;
       this._swLast = 0;
       this._swVal = -1;
       if (this._swOn) {
