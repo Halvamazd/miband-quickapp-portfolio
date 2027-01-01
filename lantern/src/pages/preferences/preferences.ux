@@ -3,35 +3,35 @@
     <div class="titleBar" style="left: {{titleX}}px; top: 30px;">
       <div class="titleInner"><text class="title">偏好设置</text></div>
     </div>
-    <scroll class="scroll" scroll-y="true" style="left: {{cx}}px;">
-      <div class="row" onclick="goModes">
+    <scroll class="scroll" scroll-y="true">
+      <div class="row" style="left: {{x0}}px;" onclick="goModes">
         <div class="rowInner">
           <text class="rowLabel">切换模式</text>
           <text class="rowArrow">›</text>
         </div>
       </div>
-      <text class="group">—— 全局 ——</text>
-      <div class="row" onclick="toggleMax">
+      <text class="group" style="left: {{g0}}px;">—— 全局 ——</text>
+      <div class="row" style="left: {{x1}}px;" onclick="toggleMax">
         <div class="rowInner">
           <text class="rowLabel">自动最高亮度</text>
           <div class="track" style="background-color: {{maxBg}};"><div class="dot" style="left: {{maxDotX}}px;"></div></div>
         </div>
       </div>
-      <div class="row" onclick="toggleEco">
+      <div class="row" style="left: {{x2}}px;" onclick="toggleEco">
         <div class="rowInner">
           <text class="rowLabel">节能模式</text>
           <div class="track" style="background-color: {{ecoBg}};"><div class="dot" style="left: {{ecoDotX}}px;"></div></div>
         </div>
       </div>
-      <text class="group">—— 彩灯 ——</text>
-      <div class="row" onclick="toggleAutoLock">
+      <text class="group" style="left: {{g1}}px;">—— 彩灯 ——</text>
+      <div class="row" style="left: {{x3}}px;" onclick="toggleAutoLock">
         <div class="rowInner">
           <text class="rowLabel">自动颜色锁定</text>
           <div class="track" style="background-color: {{autoBg}};"><div class="dot" style="left: {{autoDotX}}px;"></div></div>
         </div>
       </div>
-      <text class="group">—— 台灯 ——</text>
-      <div class="row" onclick="toggleSlide">
+      <text class="group" style="left: {{g2}}px;">—— 台灯 ——</text>
+      <div class="row" style="left: {{x4}}px;" onclick="toggleSlide">
         <div class="rowInner">
           <text class="rowLabel">滑动亮度</text>
           <div class="track" style="background-color: {{slideBg}};"><div class="dot" style="left: {{slideDotX}}px;"></div></div>
@@ -67,12 +67,14 @@
   }
   .scroll {
     position: absolute;
+    left: 0;
     top: 82px;
     flex-direction: column;
     width: 336px;
     height: 386px;
   }
   .group {
+    position: relative;
     width: 336px;
     height: 38px;
     flex-shrink: 0;
@@ -81,6 +83,7 @@
     font-size: 18px;
   }
   .row {
+    position: relative;
     width: 336px;
     height: 56px;
     flex-shrink: 0;
@@ -137,7 +140,14 @@
   export default {
     private: {
       titleX: -336,
-      cx: 336,
+      g0: 336,
+      g1: 336,
+      g2: 336,
+      x0: 336,
+      x1: 336,
+      x2: 336,
+      x3: 336,
+      x4: 336,
       maxOn: true,
       maxBg: '#34C759',
       maxDotX: 35,
@@ -215,7 +225,14 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
-      this.cx = 0;
+      this.g0 = 0;
+      this.g1 = 0;
+      this.g2 = 0;
+      this.x0 = 0;
+      this.x1 = 0;
+      this.x2 = 0;
+      this.x3 = 0;
+      this.x4 = 0;
       this._animDone = true;
     },
     loadPrefs() {
@@ -288,16 +305,36 @@
     startList() {
       var that = this;
       this.titleX = -336;
-      this.cx = 336;
+      this.g0 = 336;
+      this.g1 = 336;
+      this.g2 = 336;
+      this.x0 = 336;
+      this.x1 = 336;
+      this.x2 = 336;
+      this.x3 = 336;
+      this.x4 = 336;
       var t0 = Date.now();
+      var calc = function (t, start) {
+        var p = (t - start) / 280;
+        if (p < 0) { p = 0; }
+        if (p > 1) { p = 1; }
+        return 336 * (1 - easeOut(p));
+      };
       var step = function () {
         try {
-          var p = (Date.now() - t0) / 300;
-          if (p > 1) { p = 1; }
-          var e = easeOut(p);
-          that.titleX = -336 * (1 - e);
-          that.cx = 336 * (1 - e);
-          if (p < 1) {
+          var t = Date.now() - t0;
+          var tp = t / 300;
+          if (tp > 1) { tp = 1; }
+          that.titleX = -336 * (1 - easeOut(tp));
+          that.x0 = calc(t, 100);
+          that.g0 = calc(t, 145);
+          that.x1 = calc(t, 190);
+          that.x2 = calc(t, 235);
+          that.g1 = calc(t, 280);
+          that.x3 = calc(t, 325);
+          that.g2 = calc(t, 370);
+          that.x4 = calc(t, 415);
+          if (t < 695) {
             that._listT = setTimeout(step, 16);
           } else {
             that._animDone = true;
@@ -319,7 +356,14 @@
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
-          that.cx = 336 * e;
+          that.g0 = 336 * e;
+          that.g1 = 336 * e;
+          that.g2 = 336 * e;
+          that.x0 = 336 * e;
+          that.x1 = 336 * e;
+          that.x2 = 336 * e;
+          that.x3 = 336 * e;
+          that.x4 = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {

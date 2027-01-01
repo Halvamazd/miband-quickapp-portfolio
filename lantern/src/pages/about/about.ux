@@ -15,13 +15,16 @@
         </div>
         <text class="intro">点到哪里，亮到哪里</text>
         <text class="ver">版本 2.0.1</text>
-        <image class="appIcon" src="/common/images/logo.png"></image>
+        <div class="iconMask">
+          <image class="bigIcon" src="/common/images/logo.png"></image>
+        </div>
       </div>
-      <text class="h2" style="top: 286px;">开发组</text>
-      <text class="body" style="top: 318px;">Halvamazd</text>
-      <text class="h2" style="top: 356px;">说明</text>
-      <text class="note" style="top: 390px;">小米手环 9 Pro 毕业作品</text>
-      <text class="note" style="top: 414px;">其他机型未验证，请谨慎安装</text>
+      <text class="dev" style="top: 272px;">「Halvamazd」开发</text>
+      <text class="dev" style="top: 302px;">苦苦子134</text>
+      <text class="h2" style="top: 342px;">说明</text>
+      <text class="note" style="top: 374px;">目标机型为9 Pro，其他机型未兼容验证</text>
+      <text class="note" style="top: 398px;">为爱发电，本作品已开源到 Github：</text>
+      <text class="link" style="top: 422px;">Halvamazd/miband-quickapp-portfolio</text>
     </div>
   </div>
 </template>
@@ -57,6 +60,7 @@
     height: 180px;
     border-radius: 22px;
     background-color: #161616;
+    overflow: hidden;
   }
   .rainbow {
     position: absolute;
@@ -82,13 +86,26 @@
     color: #ffffff;
     font-size: 17px;
   }
-  .appIcon {
+  .iconMask {
     position: absolute;
-    left: 192px;
-    top: 38px;
-    width: 86px;
-    height: 86px;
-    border-radius: 20px;
+    left: 184px;
+    top: 68px;
+    width: 112px;
+    height: 112px;
+    overflow: hidden;
+  }
+  .bigIcon {
+    position: absolute;
+    left: -112px;
+    top: -112px;
+    width: 224px;
+    height: 224px;
+  }
+  .dev {
+    position: absolute;
+    left: 28px;
+    color: #ffffff;
+    font-size: 21px;
   }
   .h2 {
     position: absolute;
@@ -96,17 +113,19 @@
     color: #8a8a8a;
     font-size: 19px;
   }
-  .body {
-    position: absolute;
-    left: 28px;
-    color: #ffffff;
-    font-size: 21px;
-  }
   .note {
     position: absolute;
     left: 28px;
+    width: 280px;
     color: #ffffff;
-    font-size: 17px;
+    font-size: 15px;
+  }
+  .link {
+    position: absolute;
+    left: 28px;
+    width: 280px;
+    color: #ffffff;
+    font-size: 14px;
   }
 </style>
 
@@ -215,7 +234,7 @@
           } else {
             router.back();
           }
-        } catch (e) {
+        } catch (err) {
           router.back();
         }
       };

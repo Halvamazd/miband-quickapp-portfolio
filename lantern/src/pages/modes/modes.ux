@@ -3,14 +3,14 @@
     <div class="titleBar" style="left: {{titleX}}px; top: 30px;">
       <div class="titleInner"><text class="title">切换模式</text></div>
     </div>
-    <div class="wrap" style="left: {{cx}}px;">
-      <div class="row" onclick="pickColor">
+    <div class="wrap">
+      <div class="row" style="left: {{x0}}px;" onclick="pickColor">
         <div class="rowInner">
           <text class="rowLabel">彩灯</text>
           <text class="check">{{checkColor}}</text>
         </div>
       </div>
-      <div class="row" style="margin-top: 20px;" onclick="pickLamp">
+      <div class="row" style="margin-top: 20px; left: {{x1}}px;" onclick="pickLamp">
         <div class="rowInner">
           <text class="rowLabel">台灯模式</text>
           <text class="check">{{checkLamp}}</text>
@@ -46,11 +46,13 @@
   }
   .wrap {
     position: absolute;
+    left: 0;
     top: 120px;
     width: 336px;
     flex-direction: column;
   }
   .row {
+    position: relative;
     width: 336px;
     height: 56px;
     align-items: center;
@@ -94,7 +96,8 @@
   export default {
     private: {
       titleX: -336,
-      cx: 336,
+      x0: 336,
+      x1: 336,
       checkColor: '',
       checkLamp: ''
     },
@@ -152,7 +155,8 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
-      this.cx = 0;
+      this.x0 = 0;
+      this.x1 = 0;
       this._animDone = true;
     },
     persist() {
@@ -204,16 +208,24 @@
     startList() {
       var that = this;
       this.titleX = -336;
-      this.cx = 336;
+      this.x0 = 336;
+      this.x1 = 336;
       var t0 = Date.now();
+      var calc = function (t, start) {
+        var p = (t - start) / 280;
+        if (p < 0) { p = 0; }
+        if (p > 1) { p = 1; }
+        return 336 * (1 - easeOut(p));
+      };
       var step = function () {
         try {
-          var p = (Date.now() - t0) / 300;
-          if (p > 1) { p = 1; }
-          var e = easeOut(p);
-          that.titleX = -336 * (1 - e);
-          that.cx = 336 * (1 - e);
-          if (p < 1) {
+          var t = Date.now() - t0;
+          var tp = t / 300;
+          if (tp > 1) { tp = 1; }
+          that.titleX = -336 * (1 - easeOut(tp));
+          that.x0 = calc(t, 110);
+          that.x1 = calc(t, 170);
+          if (t < 450) {
             that._listT = setTimeout(step, 16);
           } else {
             that._animDone = true;
@@ -235,7 +247,8 @@
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
-          that.cx = 336 * e;
+          that.x0 = 336 * e;
+          that.x1 = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {

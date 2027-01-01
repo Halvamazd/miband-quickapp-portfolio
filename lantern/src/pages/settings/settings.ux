@@ -3,30 +3,30 @@
     <div class="titleBar" style="left: {{titleX}}px; top: 30px;">
       <div class="titleInner"><text class="title">设置</text></div>
     </div>
-    <scroll class="scroll" scroll-y="true" style="left: {{cx}}px;">
-      <text class="group">—— {{modeName}} ——</text>
-      <div if="{{!lampView}}" class="row" onclick="goColor">
+    <scroll class="scroll" scroll-y="true">
+      <text class="group" style="left: {{gx}}px;">—— {{modeName}} ——</text>
+      <div if="{{!lampView}}" class="row" style="left: {{xc}}px;" onclick="goColor">
         <div class="rowInner"><text class="rowLabel">自定义颜色</text><text class="rowArrow">›</text></div>
       </div>
-      <div if="{{!lampView}}" class="row" onclick="toggleLock">
+      <div if="{{!lampView}}" class="row" style="left: {{xl}}px;" onclick="toggleLock">
         <div class="rowInner">
           <text class="rowLabel">锁定当前颜色</text>
           <div class="track" style="background-color: {{lockBg}};"><div class="dot" style="left: {{lockDotX}}px;"></div></div>
         </div>
       </div>
-      <div class="row" onclick="goBright">
+      <div class="row" style="left: {{xb}}px;" onclick="goBright">
         <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
       </div>
-      <div class="row" onclick="toggleKeep">
+      <div class="row" style="left: {{xk}}px;" onclick="toggleKeep">
         <div class="rowInner">
           <text class="rowLabel">屏幕常亮</text>
           <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
         </div>
       </div>
-      <div class="row" onclick="goPrefs">
+      <div class="row" style="left: {{xp}}px;" onclick="goPrefs">
         <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
       </div>
-      <div class="row" onclick="goAbout">
+      <div class="row" style="left: {{xa}}px;" onclick="goAbout">
         <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
       </div>
     </scroll>
@@ -59,12 +59,14 @@
   }
   .scroll {
     position: absolute;
+    left: 0;
     top: 82px;
     flex-direction: column;
     width: 336px;
     height: 386px;
   }
   .group {
+    position: relative;
     width: 336px;
     height: 38px;
     flex-shrink: 0;
@@ -73,6 +75,7 @@
     font-size: 18px;
   }
   .row {
+    position: relative;
     width: 336px;
     height: 56px;
     flex-shrink: 0;
@@ -131,7 +134,13 @@
   export default {
     private: {
       titleX: -336,
-      cx: 336,
+      gx: 336,
+      xc: 336,
+      xl: 336,
+      xb: 336,
+      xk: 336,
+      xp: 336,
+      xa: 336,
       modeName: '彩灯',
       lampView: false,
       lockOn: false,
@@ -175,7 +184,13 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
-      this.cx = 0;
+      this.gx = 0;
+      this.xc = 0;
+      this.xl = 0;
+      this.xb = 0;
+      this.xk = 0;
+      this.xp = 0;
+      this.xa = 0;
       this._animDone = true;
     },
     onBackPress() {
@@ -236,16 +251,44 @@
     startList() {
       var that = this;
       this.titleX = -336;
-      this.cx = 336;
+      this.gx = 336;
+      this.xc = 336;
+      this.xl = 336;
+      this.xb = 336;
+      this.xk = 336;
+      this.xp = 336;
+      this.xa = 336;
+      var lamp = this.lampView;
       var t0 = Date.now();
+      var calc = function (t, start) {
+        var p = (t - start) / 280;
+        if (p < 0) { p = 0; }
+        if (p > 1) { p = 1; }
+        return 336 * (1 - easeOut(p));
+      };
+      var end = lamp ? 590 : 690;
       var step = function () {
         try {
-          var p = (Date.now() - t0) / 300;
-          if (p > 1) { p = 1; }
-          var e = easeOut(p);
-          that.titleX = -336 * (1 - e);
-          that.cx = 336 * (1 - e);
-          if (p < 1) {
+          var t = Date.now() - t0;
+          var tp = t / 300;
+          if (tp > 1) { tp = 1; }
+          that.titleX = -336 * (1 - easeOut(tp));
+          if (lamp) {
+            that.gx = calc(t, 110);
+            that.xb = calc(t, 160);
+            that.xk = calc(t, 210);
+            that.xp = calc(t, 260);
+            that.xa = calc(t, 310);
+          } else {
+            that.gx = calc(t, 110);
+            that.xc = calc(t, 160);
+            that.xl = calc(t, 210);
+            that.xb = calc(t, 260);
+            that.xk = calc(t, 310);
+            that.xp = calc(t, 360);
+            that.xa = calc(t, 410);
+          }
+          if (t < end) {
             that._listT = setTimeout(step, 16);
           } else {
             that._animDone = true;
@@ -267,7 +310,13 @@
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
-          that.cx = 336 * e;
+          that.gx = 336 * e;
+          that.xc = 336 * e;
+          that.xl = 336 * e;
+          that.xb = 336 * e;
+          that.xk = 336 * e;
+          that.xp = 336 * e;
+          that.xa = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {
