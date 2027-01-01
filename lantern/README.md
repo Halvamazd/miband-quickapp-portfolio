@@ -69,7 +69,7 @@ npm run build
 
 - 设备：小米手环 9 Pro（M2401B1）
 - 系统：Xiaomi HyperOS 2.0 / Vela
-- 软件版本：1.3.153
+- 软件版本：3.1.190
 - 屏幕：336×480 AMOLED
 - 安装方式：debug 签名 RPK 侧载
 
