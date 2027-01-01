@@ -1,8 +1,8 @@
 {
   "package": "com.halvamazd.lantern2",
   "name": "彩灯",
-  "versionName": "1.9.1",
-  "versionCode": 21,
+  "versionName": "2.0.0",
+  "versionCode": 22,
   "minPlatformVersion": 1000,
   "icon": "/common/images/logo.png",
   "deviceTypeList": ["watch"],
@@ -21,7 +21,8 @@
       "pages/brightness": { "component": "brightness", "followHand": "disable" },
       "pages/about": { "component": "about", "launchMode": "singleTask", "followHand": "disable" },
       "pages/color": { "component": "color", "launchMode": "singleTask", "followHand": "disable" },
-      "pages/preferences": { "component": "preferences", "launchMode": "singleTask", "followHand": "disable" }
+      "pages/preferences": { "component": "preferences", "launchMode": "singleTask", "followHand": "disable" },
+      "pages/modes": { "component": "modes", "launchMode": "singleTask", "followHand": "disable" }
     }
   },
   "display": { "backgroundColor": "#000000" }

@@ -1,30 +1,46 @@
 <template>
   <div class="root" ontouchstart="onTouchStart" ontouchend="onTouchEnd">
-    <div class="titleBar" style="left: {{titleX}}px; top: 40px;">
+    <div class="titleBar" style="left: {{titleX}}px; top: 32px;">
       <div class="titleInner"><text class="title">设置</text></div>
     </div>
-    <div class="row" style="left: {{x0}}px; top: 100px;" onclick="goColor">
+    <text class="group" style="left: {{gx}}px; top: 80px;">—— {{modeName}} ——</text>
+    <div if="{{!lampView}}" class="row" style="left: {{x0}}px; top: 112px;" onclick="goColor">
       <div class="rowInner"><text class="rowLabel">自定义颜色</text><text class="rowArrow">›</text></div>
     </div>
-    <div class="row" style="left: {{x1}}px; top: 158px;" onclick="toggleLock">
+    <div if="{{!lampView}}" class="row" style="left: {{x1}}px; top: 168px;" onclick="toggleLock">
       <div class="rowInner">
         <text class="rowLabel">锁定当前颜色</text>
         <div class="track" style="background-color: {{lockBg}};"><div class="dot" style="left: {{lockDotX}}px;"></div></div>
       </div>
     </div>
-    <div class="row" style="left: {{x2}}px; top: 216px;" onclick="goBright">
+    <div if="{{!lampView}}" class="row" style="left: {{x2}}px; top: 224px;" onclick="goBright">
       <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
     </div>
-    <div class="row" style="left: {{x3}}px; top: 274px;" onclick="toggleKeep">
+    <div if="{{!lampView}}" class="row" style="left: {{x3}}px; top: 280px;" onclick="toggleKeep">
       <div class="rowInner">
         <text class="rowLabel">屏幕常亮</text>
         <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
       </div>
     </div>
-    <div class="row" style="left: {{x4}}px; top: 332px;" onclick="goPrefs">
+    <div if="{{!lampView}}" class="row" style="left: {{x4}}px; top: 336px;" onclick="goPrefs">
       <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
     </div>
-    <div class="row" style="left: {{x5}}px; top: 390px;" onclick="goAbout">
+    <div if="{{!lampView}}" class="row" style="left: {{x5}}px; top: 392px;" onclick="goAbout">
+      <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
+    </div>
+    <div if="{{lampView}}" class="row" style="left: {{x0}}px; top: 112px;" onclick="goBright">
+      <div class="rowInner"><text class="rowLabel">屏幕亮度</text><text class="rowArrow">›</text></div>
+    </div>
+    <div if="{{lampView}}" class="row" style="left: {{x1}}px; top: 188px;" onclick="toggleKeep">
+      <div class="rowInner">
+        <text class="rowLabel">屏幕常亮</text>
+        <div class="track" style="background-color: {{swBg}};"><div class="dot" style="left: {{swDotX}}px;"></div></div>
+      </div>
+    </div>
+    <div if="{{lampView}}" class="row" style="left: {{x2}}px; top: 264px;" onclick="goPrefs">
+      <div class="rowInner"><text class="rowLabel">偏好设置</text><text class="rowArrow">›</text></div>
+    </div>
+    <div if="{{lampView}}" class="row" style="left: {{x3}}px; top: 340px;" onclick="goAbout">
       <div class="rowInner"><text class="rowLabel">关于</text><text class="rowArrow">›</text></div>
     </div>
     <text if="{{msg}}" class="msg">{{msg}}</text>
@@ -52,6 +68,13 @@
   .title {
     color: #ffffff;
     font-size: 30px;
+  }
+  .group {
+    position: absolute;
+    width: 336px;
+    text-align: center;
+    color: #8a8a8a;
+    font-size: 18px;
   }
   .row {
     position: absolute;
@@ -112,12 +135,15 @@
   export default {
     private: {
       titleX: -336,
+      gx: 336,
       x0: 336,
       x1: 336,
       x2: 336,
       x3: 336,
       x4: 336,
       x5: 336,
+      modeName: '彩灯',
+      lampView: false,
       lockOn: false,
       lockBg: '#4A4A4A',
       lockDotX: 3,
@@ -127,7 +153,7 @@
       msg: ''
     },
     onInit() {
-      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
       this._nav = false;
       this._leaving = false;
       this._animDone = false;
@@ -159,6 +185,7 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
+      this.gx = 0;
       this.x0 = 0;
       this.x1 = 0;
       this.x2 = 0;
@@ -177,7 +204,7 @@
       try {
         var d = this.$app.$def.data;
         if (!d.lantern) {
-          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
         }
         return d.lantern;
       } catch (e) {
@@ -190,6 +217,9 @@
     },
     syncState() {
       var S = this.getS();
+      var lamp = S.mode === 'lamp';
+      this.lampView = lamp;
+      this.modeName = lamp ? '台灯' : '彩灯';
       this.lockOn = S.lockColor;
       this.lockBg = S.lockColor ? '#34C759' : '#4A4A4A';
       this.lockDotX = S.lockColor ? 35 : 3;
@@ -221,7 +251,9 @@
     },
     startList() {
       var that = this;
+      var n = this.lampView ? 4 : 6;
       this.titleX = -336;
+      this.gx = 336;
       this.x0 = 336;
       this.x1 = 336;
       this.x2 = 336;
@@ -235,11 +267,12 @@
           var all = true;
           var tp = t / 320;
           if (tp > 1) { tp = 1; }
-          that.titleX = -336 * (1 - easeOut(tp));
+          var ex = easeOut(tp);
+          that.titleX = -336 * (1 - ex);
+          that.gx = 336 * (1 - ex);
           if (tp < 1) { all = false; }
-          var starts = [120, 175, 230, 285, 340, 395];
-          for (var i = 0; i < 6; i++) {
-            var p = (t - starts[i]) / 280;
+          for (var i = 0; i < n; i++) {
+            var p = (t - (120 + i * 55)) / 280;
             if (p < 0) { p = 0; }
             if (p > 1) { p = 1; }
             var x = 336 * (1 - easeOut(p));
@@ -269,6 +302,7 @@
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
+          that.gx = 336 * e;
           that.x0 = 336 * e;
           that.x1 = 336 * e;
           that.x2 = 336 * e;

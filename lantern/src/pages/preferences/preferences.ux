@@ -1,21 +1,28 @@
 <template>
   <div class="root" ontouchstart="onTouchStart" ontouchend="onTouchEnd">
-    <div class="titleBar" style="left: {{titleX}}px; top: 40px;">
+    <div class="titleBar" style="left: {{titleX}}px; top: 32px;">
       <div class="titleInner"><text class="title">偏好设置</text></div>
     </div>
-    <div class="row" style="left: {{x0}}px; top: 118px;" onclick="toggleMax">
+    <div class="row" style="left: {{x0}}px; top: 96px;" onclick="goModes">
+      <div class="rowInner">
+        <text class="rowLabel">切换模式</text>
+        <text class="rowArrow">›</text>
+      </div>
+    </div>
+    <text class="group" style="left: {{gx}}px; top: 164px;">—— {{modeName}} ——</text>
+    <div class="row" style="left: {{x1}}px; top: 196px;" onclick="toggleMax">
       <div class="rowInner">
         <text class="rowLabel">自动最高亮度</text>
         <div class="track" style="background-color: {{maxBg}};"><div class="dot" style="left: {{maxDotX}}px;"></div></div>
       </div>
     </div>
-    <div class="row" style="left: {{x1}}px; top: 186px;" onclick="toggleAutoLock">
+    <div class="row" style="left: {{x2}}px; top: 254px;" onclick="toggleAutoLock">
       <div class="rowInner">
         <text class="rowLabel">自动颜色锁定</text>
         <div class="track" style="background-color: {{autoBg}};"><div class="dot" style="left: {{autoDotX}}px;"></div></div>
       </div>
     </div>
-    <div class="row" style="left: {{x2}}px; top: 254px;" onclick="toggleEco">
+    <div class="row" style="left: {{x3}}px; top: 312px;" onclick="toggleEco">
       <div class="rowInner">
         <text class="rowLabel">节能模式</text>
         <div class="track" style="background-color: {{ecoBg}};"><div class="dot" style="left: {{ecoDotX}}px;"></div></div>
@@ -48,6 +55,13 @@
     color: #ffffff;
     font-size: 30px;
   }
+  .group {
+    position: absolute;
+    width: 336px;
+    text-align: center;
+    color: #8a8a8a;
+    font-size: 18px;
+  }
   .row {
     position: absolute;
     width: 336px;
@@ -65,6 +79,10 @@
   .rowLabel {
     color: #ffffff;
     font-size: 27px;
+  }
+  .rowArrow {
+    color: #9a9a9a;
+    font-size: 30px;
   }
   .track {
     position: relative;
@@ -102,9 +120,12 @@
   export default {
     private: {
       titleX: -336,
+      gx: 336,
       x0: 336,
       x1: 336,
       x2: 336,
+      x3: 336,
+      modeName: '彩灯',
       maxOn: true,
       maxBg: '#34C759',
       maxDotX: 35,
@@ -116,7 +137,7 @@
       ecoDotX: 3
     },
     onInit() {
-      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
       this._nav = false;
       this._leaving = false;
       this._animDone = false;
@@ -150,7 +171,7 @@
       try {
         var d = this.$app.$def.data;
         if (!d.lantern) {
-          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
         }
         return d.lantern;
       } catch (e) {
@@ -163,6 +184,7 @@
     },
     syncState() {
       var S = this.getS();
+      this.modeName = S.mode === 'lamp' ? '台灯' : '彩灯';
       this.maxOn = S.autoMaxBright !== false;
       this.maxBg = this.maxOn ? '#34C759' : '#4A4A4A';
       this.maxDotX = this.maxOn ? 35 : 3;
@@ -176,9 +198,11 @@
     finishListAnim() {
       try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
       this.titleX = 0;
+      this.gx = 0;
       this.x0 = 0;
       this.x1 = 0;
       this.x2 = 0;
+      this.x3 = 0;
       this._animDone = true;
     },
     loadPrefs() {
@@ -193,6 +217,7 @@
               if (typeof p.autoMaxBright === 'boolean') { S.autoMaxBright = p.autoMaxBright; }
               if (typeof p.autoColorLock === 'boolean') { S.autoColorLock = p.autoColorLock; }
               if (typeof p.ecoMode === 'boolean') { S.ecoMode = p.ecoMode; }
+              if (typeof p.mode === 'string') { S.mode = p.mode; }
               that.syncState();
             } catch (e) {}
           },
@@ -208,7 +233,8 @@
           value: JSON.stringify({
             autoMaxBright: S.autoMaxBright !== false,
             autoColorLock: S.autoColorLock !== false,
-            ecoMode: S.ecoMode === true
+            ecoMode: S.ecoMode === true,
+            mode: S.mode === 'lamp' ? 'lamp' : 'color'
           }),
           success: function () {},
           fail: function () {}
@@ -247,9 +273,11 @@
     startList() {
       var that = this;
       this.titleX = -336;
+      this.gx = 336;
       this.x0 = 336;
       this.x1 = 336;
       this.x2 = 336;
+      this.x3 = 336;
       var t0 = Date.now();
       var step = function () {
         try {
@@ -257,17 +285,19 @@
           var all = true;
           var tp = t / 320;
           if (tp > 1) { tp = 1; }
-          that.titleX = -336 * (1 - easeOut(tp));
+          var ex = easeOut(tp);
+          that.titleX = -336 * (1 - ex);
+          that.gx = 336 * (1 - ex);
           if (tp < 1) { all = false; }
-          var starts = [120, 180, 240];
-          for (var i = 0; i < 3; i++) {
-            var p = (t - starts[i]) / 280;
+          for (var i = 0; i < 4; i++) {
+            var p = (t - (120 + i * 60)) / 280;
             if (p < 0) { p = 0; }
             if (p > 1) { p = 1; }
             var x = 336 * (1 - easeOut(p));
             if (i === 0) { that.x0 = x; }
             if (i === 1) { that.x1 = x; }
             if (i === 2) { that.x2 = x; }
+            if (i === 3) { that.x3 = x; }
             if (p < 1) { all = false; }
           }
           if (!all) { that._listT = setTimeout(step, 16); } else { that._animDone = true; }
@@ -288,9 +318,11 @@
           if (p > 1) { p = 1; }
           var e = easeOut(p);
           that.titleX = -336 * e;
+          that.gx = 336 * e;
           that.x0 = 336 * e;
           that.x1 = 336 * e;
           that.x2 = 336 * e;
+          that.x3 = 336 * e;
           if (p < 1) {
             that._backT = setTimeout(step, 16);
           } else {
@@ -301,6 +333,13 @@
         }
       };
       step();
+    },
+    goModes() {
+      if (!this._settled) { return; }
+      if (!this._animDone) { this.finishListAnim(); }
+      if (this._nav) { return; }
+      this._nav = true;
+      router.push({ uri: '/pages/modes' });
     },
     toggleMax() {
       var S = this.getS();

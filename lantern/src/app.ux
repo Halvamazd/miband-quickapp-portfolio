@@ -10,7 +10,9 @@
       pendingColor: '',
       autoMaxBright: true,
       autoColorLock: true,
-      ecoMode: false
+      ecoMode: false,
+      mode: 'color',
+      resetMain: false
     }
   },
   onCreate() {
@@ -28,6 +30,7 @@
             if (typeof p.autoMaxBright === 'boolean') { L.autoMaxBright = p.autoMaxBright; }
             if (typeof p.autoColorLock === 'boolean') { L.autoColorLock = p.autoColorLock; }
             if (typeof p.ecoMode === 'boolean') { L.ecoMode = p.ecoMode; }
+            if (typeof p.mode === 'string') { L.mode = p.mode; }
           } catch (e) {}
         },
         fail: function () {}

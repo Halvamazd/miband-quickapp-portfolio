@@ -103,13 +103,13 @@
       this._lpFired = false;
       this._moved = false;
       this._lock = false;
-      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
     },
     getS() {
       try {
         var d = this.$app.$def.data;
         if (!d.lantern) {
-          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false };
+          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
         }
         return d.lantern;
       } catch (e) {
@@ -119,6 +119,10 @@
     isEco() {
       var S = this.getS();
       return S && S.ecoMode === true;
+    },
+    isLamp() {
+      var S = this.getS();
+      return S && S.mode === 'lamp';
     },
     onShow() {
       this._settled = false;
@@ -131,6 +135,15 @@
       this.ballOn = false;
       this.maskOn = false;
       var S = this.getS();
+      if (S.resetMain) {
+        S.resetMain = false;
+        S.pendingColor = '';
+        this.finishNow();
+        this.bgColor = '#000000';
+        this.showHint = true;
+        this.maskOn = false;
+        this._hue = 0;
+      }
       var ecoNow = S.ecoMode === true;
       this._settleT = setTimeout(function () { that0._settled = true; }, ecoNow ? 0 : 380);
       this._lock = S.lockColor;
@@ -138,7 +151,7 @@
       if (S.keepOn) {
         try { brightness.setKeepScreenOn({ keepScreenOn: true, success: function () {}, fail: function () {} }); } catch (e) {}
       }
-      if (S.pendingColor) {
+      if (S.pendingColor && S.mode !== 'lamp') {
         var c = S.pendingColor;
         S.pendingColor = '';
         setTimeout(function () { that.paint(168, 208, c); }, ecoNow ? 0 : 60);
@@ -194,8 +207,12 @@
       if (now - this._lastTap < 250) { return; }
       this._lastTap = now;
       try { vibrator.vibrate({ mode: 'short' }); } catch (v) {}
-      if (this._lock) { return; }
       var p = this.getPoint(e);
+      if (this.isLamp()) {
+        this.lampTap(p.clientX, p.clientY);
+        return;
+      }
+      if (this._lock) { return; }
       this.tap(p.clientX, p.clientY, '');
     },
     clearLp() {
@@ -297,6 +314,77 @@
       } catch (e) {
         setMax();
       }
+    },
+    lampTap(x, y) {
+      try {
+        if (this._playing) { return; }
+        this.showHint = false;
+        if (this.bgColor === '#ffffff') {
+          if (this.isEco()) {
+            this.bgColor = '#000000';
+            return;
+          }
+          this.collapse(x, y);
+        } else {
+          this.paint(x, y, '#ffffff');
+        }
+      } catch (e) {}
+    },
+    collapse(x, y) {
+      try {
+        if (typeof x !== 'number') { x = 168; }
+        if (typeof y !== 'number') { y = 208; }
+        this.boostBrightness();
+        var rMax = Math.min(Math.sqrt(Math.max(
+          x * x + y * y,
+          (SCREEN_W - x) * (SCREEN_W - x) + y * y,
+          x * x + (SCREEN_H - y) * (SCREEN_H - y),
+          (SCREEN_W - x) * (SCREEN_W - x) + (SCREEN_H - y) * (SCREEN_H - y)
+        )) + 3, MAX_R);
+        this.ballColor = '#ffffff';
+        this.bx = x;
+        this.by = y;
+        this.bw = 0;
+        this.ballOn = true;
+        this._anim = { x: x, y: y, r: 0, rMax: rMax, color: '#ffffff', state: 'cover', t0: Date.now() };
+        this._playing = true;
+        var that = this;
+        var step = function () {
+          try {
+            var a = that._anim;
+            if (!a) { return; }
+            var t = Date.now() - a.t0;
+            if (a.state === 'cover') {
+              var p1 = t / GROW_MS;
+              if (p1 > 1) { p1 = 1; }
+              a.r = a.rMax * easeOut(p1);
+              if (p1 >= 1) {
+                that.bgColor = '#000000';
+                a.state = 'shrink';
+                a.t0 = Date.now();
+              }
+            } else {
+              var p2 = t / GROW_MS;
+              if (p2 > 1) { p2 = 1; }
+              a.r = a.rMax * (1 - easeOut(p2));
+              if (p2 >= 1) {
+                that.ballOn = false;
+                that._anim = null;
+                that._playing = false;
+                that._timer = null;
+                return;
+              }
+            }
+            that.bw = a.r * 2;
+            that.bx = a.x - a.r;
+            that.by = a.y - a.r;
+            that._timer = setTimeout(step, STEP_MS);
+          } catch (err2) {
+            that.finishNow();
+          }
+        };
+        this._timer = setTimeout(step, 0);
+      } catch (e) {}
     },
     tap(x, y, forced) {
       try {

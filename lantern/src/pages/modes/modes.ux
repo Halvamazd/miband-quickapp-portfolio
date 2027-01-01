@@ -1,0 +1,275 @@
+<template>
+  <div class="root" ontouchstart="onTouchStart" ontouchend="onTouchEnd">
+    <div class="titleBar" style="left: {{titleX}}px; top: 36px;">
+      <div class="titleInner"><text class="title">切换模式</text></div>
+    </div>
+    <div class="row" style="left: {{x0}}px; top: 124px;" onclick="pickColor">
+      <div class="rowInner">
+        <text class="rowLabel">彩灯</text>
+        <text class="check">{{checkColor}}</text>
+      </div>
+    </div>
+    <div class="row" style="left: {{x1}}px; top: 200px;" onclick="pickLamp">
+      <div class="rowInner">
+        <text class="rowLabel">台灯模式</text>
+        <text class="check">{{checkLamp}}</text>
+      </div>
+    </div>
+    <text class="note">点击即可切换</text>
+  </div>
+</template>
+
+<style>
+  .root {
+    width: 336px;
+    height: 480px;
+    position: relative;
+    background-color: #000000;
+    overflow: hidden;
+  }
+  .titleBar {
+    position: absolute;
+    width: 336px;
+    height: 44px;
+  }
+  .titleInner {
+    width: 336px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+  .title {
+    color: #ffffff;
+    font-size: 30px;
+  }
+  .row {
+    position: absolute;
+    width: 336px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+  }
+  .rowInner {
+    width: 292px;
+    height: 56px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rowLabel {
+    color: #ffffff;
+    font-size: 27px;
+  }
+  .check {
+    color: #34C759;
+    font-size: 28px;
+  }
+  .note {
+    position: absolute;
+    left: 0;
+    top: 430px;
+    width: 336px;
+    text-align: center;
+    color: #6f6f6f;
+    font-size: 15px;
+  }
+</style>
+
+<script>
+  import router from '@system.router';
+  import storage from '@system.storage';
+  import vibrator from '@system.vibrator';
+  var PREF_KEY = 'lantern_prefs_v1';
+  function easeOut(t) {
+    var u = 1 - t;
+    return 1 - u * u * u;
+  }
+  export default {
+    private: {
+      titleX: -336,
+      x0: 336,
+      x1: 336,
+      checkColor: '',
+      checkLamp: ''
+    },
+    onInit() {
+      this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
+      this._nav = false;
+      this._leaving = false;
+      this._animDone = false;
+      this._firstShow = true;
+      this._settled = false;
+      this.syncState();
+      var that = this;
+      if (this.isEco()) {
+        this.finishListAnim();
+      } else {
+        setTimeout(function () { that.startList(); }, 30);
+      }
+    },
+    onShow() {
+      this._settled = false;
+      var that0 = this;
+      try { if (this._settleT) { clearTimeout(this._settleT); } } catch (e0) {}
+      var ecoNow = this.isEco();
+      this._settleT = setTimeout(function () { that0._settled = true; }, ecoNow ? 0 : 380);
+      this._nav = false;
+      this._leaving = false;
+      this.syncState();
+      if (this._firstShow) { this._firstShow = false; } else { this.finishListAnim(); }
+    },
+    onHide() {
+      try { if (this._settleT) { clearTimeout(this._settleT); } } catch (e0) {}
+      this.finishListAnim();
+    },
+    getS() {
+      try {
+        var d = this.$app.$def.data;
+        if (!d.lantern) {
+          d.lantern = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
+        }
+        return d.lantern;
+      } catch (e) {
+        return this._local;
+      }
+    },
+    isEco() {
+      var S = this.getS();
+      return S && S.ecoMode === true;
+    },
+    syncState() {
+      var S = this.getS();
+      var lamp = S.mode === 'lamp';
+      this.checkColor = lamp ? '' : '✓';
+      this.checkLamp = lamp ? '✓' : '';
+    },
+    finishListAnim() {
+      try { if (this._listT) { clearTimeout(this._listT); this._listT = null; } } catch (e) {}
+      this.titleX = 0;
+      this.x0 = 0;
+      this.x1 = 0;
+      this._animDone = true;
+    },
+    persist() {
+      var S = this.getS();
+      try {
+        storage.set({
+          key: PREF_KEY,
+          value: JSON.stringify({
+            autoMaxBright: S.autoMaxBright !== false,
+            autoColorLock: S.autoColorLock !== false,
+            ecoMode: S.ecoMode === true,
+            mode: S.mode === 'lamp' ? 'lamp' : 'color'
+          }),
+          success: function () {},
+          fail: function () {}
+        });
+      } catch (e) {}
+    },
+    onBackPress() {
+      if (!this._settled) { return true; }
+      if (!this._animDone) { this.finishListAnim(); }
+      this.backAnimated();
+      return true;
+    },
+    onTouchStart(e) {
+      if (!this._settled) { return; }
+      var p = this.getPoint(e);
+      this._sx = p.clientX;
+      this._sy = p.clientY;
+    },
+    onTouchEnd(e) {
+      if (!this._settled) { return; }
+      var p = this.getPoint(e);
+      var dx = p.clientX - this._sx;
+      var dy = Math.abs(p.clientY - this._sy);
+      if (dx > 65 && dy < 90) {
+        this.backAnimated();
+      }
+    },
+    getPoint(e) {
+      try {
+        if (e && e.touches && e.touches.length > 0) { return e.touches[0]; }
+        if (e && e.changedTouches && e.changedTouches.length > 0) { return e.changedTouches[0]; }
+        if (e && typeof e.clientX === 'number') { return e; }
+      } catch (err) {}
+      return { clientX: 168, clientY: 240 };
+    },
+    startList() {
+      var that = this;
+      this.titleX = -336;
+      this.x0 = 336;
+      this.x1 = 336;
+      var t0 = Date.now();
+      var step = function () {
+        try {
+          var t = Date.now() - t0;
+          var all = true;
+          var tp = t / 320;
+          if (tp > 1) { tp = 1; }
+          that.titleX = -336 * (1 - easeOut(tp));
+          if (tp < 1) { all = false; }
+          for (var i = 0; i < 2; i++) {
+            var p = (t - (120 + i * 60)) / 280;
+            if (p < 0) { p = 0; }
+            if (p > 1) { p = 1; }
+            var x = 336 * (1 - easeOut(p));
+            if (i === 0) { that.x0 = x; }
+            if (i === 1) { that.x1 = x; }
+            if (p < 1) { all = false; }
+          }
+          if (!all) { that._listT = setTimeout(step, 16); } else { that._animDone = true; }
+        } catch (e) {}
+      };
+      step();
+    },
+    backAnimated() {
+      if (!this._animDone) { this.finishListAnim(); }
+      if (this._leaving) { return; }
+      this._leaving = true;
+      if (this.isEco()) { router.back(); return; }
+      var that = this;
+      var t0 = Date.now();
+      var step = function () {
+        try {
+          var p = (Date.now() - t0) / 280;
+          if (p > 1) { p = 1; }
+          var e = easeOut(p);
+          that.titleX = -336 * e;
+          that.x0 = 336 * e;
+          that.x1 = 336 * e;
+          if (p < 1) {
+            that._backT = setTimeout(step, 16);
+          } else {
+            router.back();
+          }
+        } catch (err) {
+          router.back();
+        }
+      };
+      step();
+    },
+    pickColor() {
+      this.setMode('color');
+    },
+    pickLamp() {
+      this.setMode('lamp');
+    },
+    setMode(m) {
+      if (this._nav) { return; }
+      this._nav = true;
+      var S = this.getS();
+      if (S.mode === m) {
+        this.backAnimated();
+        return;
+      }
+      S.mode = m;
+      S.resetMain = true;
+      S.pendingColor = '';
+      this.persist();
+      this.syncState();
+      try { vibrator.vibrate({ mode: 'short' }); } catch (e) {}
+      this.backAnimated();
+    }
+  };
+</script>
