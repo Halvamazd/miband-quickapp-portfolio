@@ -48,6 +48,7 @@
     position: absolute;
     top: 120px;
     width: 336px;
+    flex-direction: column;
   }
   .row {
     width: 336px;

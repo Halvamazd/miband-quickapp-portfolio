@@ -60,12 +60,14 @@
   .scroll {
     position: absolute;
     top: 82px;
+    flex-direction: column;
     width: 336px;
     height: 386px;
   }
   .group {
     width: 336px;
     height: 38px;
+    flex-shrink: 0;
     text-align: center;
     color: #8a8a8a;
     font-size: 18px;
@@ -73,6 +75,7 @@
   .row {
     width: 336px;
     height: 56px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
   }
