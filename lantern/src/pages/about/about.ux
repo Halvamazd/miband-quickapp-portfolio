@@ -3,6 +3,9 @@
     <div class="wrap" style="left: {{shift}}px;">
       <text class="title">关于彩灯</text>
       <div class="card">
+        <div class="iconMask">
+          <image class="bigIcon" src="/common/images/logo.png"></image>
+        </div>
         <div class="rainbow">
           <text class="rb" style="color: #FF5C5C;">彩</text>
           <text class="rb" style="color: #FFA94D;">灯</text>
@@ -82,6 +85,23 @@
     top: 122px;
     color: #ffffff;
     font-size: 27px;
+  }
+  .iconMask {
+    position: absolute;
+    left: 203px;
+    top: 87px;
+    width: 186px;
+    height: 186px;
+    border-radius: 93px;
+    overflow: hidden;
+  }
+  .bigIcon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 186px;
+    height: 186px;
+    opacity: 0.3;
   }
   .h2 {
     position: absolute;
