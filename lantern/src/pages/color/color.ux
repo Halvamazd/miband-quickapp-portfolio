@@ -2,7 +2,7 @@
   <div class="root" ontouchstart="onTouchStart" ontouchmove="onTouchMove" ontouchend="onTouchEnd">
     <div class="wrap" style="left: {{shift}}px;">
       <text class="title">自定义颜色</text>
-      <image class="wheel" src="/common/images/wheel.png"></image>
+      <div class="seg" for="{{segs}}" style="left: {{$item.x}}px; top: {{$item.y}}px; background-color: {{$item.c}};"></div>
       <div class="preview" style="background-color: {{color}};" onclick="confirm"></div>
       <div class="thumb" style="left: {{tx}}px; top: {{ty}}px;"></div>
       <div class="btn" onclick="back"><text class="btnText">返回</text></div>
@@ -33,12 +33,11 @@
     color: #ffffff;
     font-size: 28px;
   }
-  .wheel {
+  .seg {
     position: absolute;
-    left: 38px;
-    top: 78px;
-    width: 260px;
-    height: 260px;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
   }
   .preview {
     position: absolute;
@@ -115,12 +114,14 @@
       hue: 0,
       color: '#ffd166',
       tx: 168,
-      ty: 208
+      ty: 208,
+      segs: []
     },
     onInit() {
       this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, mode: 'color' };
       this._drag = false;
       this._done = false;
+      this.buildWheel();
       var that = this;
       if (this.isEco()) {
         this.shift = 0;
@@ -146,6 +147,22 @@
     isEco() {
       var S = this.getS();
       return S && S.ecoMode === true;
+    },
+    buildWheel() {
+      var arr = [];
+      var N = 48;
+      var R = 115;
+      var D = 22;
+      for (var i = 0; i < N; i++) {
+        var deg = i * 360 / N;
+        var rad = deg * Math.PI / 180;
+        arr.push({
+          x: Math.round(CX + Math.cos(rad) * R - D / 2),
+          y: Math.round(CY + Math.sin(rad) * R - D / 2),
+          c: hsl(deg, 90, 57)
+        });
+      }
+      this.segs = arr;
     },
     slideIn() {
       var that = this;
