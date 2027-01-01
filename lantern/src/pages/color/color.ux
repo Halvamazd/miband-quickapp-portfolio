@@ -5,8 +5,18 @@
       <div if="{{!lampView}}" class="seg" for="{{segs}}" style="left: {{$item.x}}px; top: {{$item.y}}px; background-color: {{$item.c}};"></div>
       <div if="{{!lampView}}" class="preview" style="background-color: {{color}};" onclick="confirm"></div>
       <div if="{{!lampView}}" class="thumb" style="left: {{tx}}px; top: {{ty}}px;"></div>
-      <div if="{{lampView}}" class="tseg" for="{{tempSegs}}" style="left: {{$item.x}}px; top: {{$item.y}}px; background-color: {{$item.c}}; opacity: {{$item.op}};"></div>
-      <text if="{{lampView}}" class="tempLabel" for="{{tempLabels}}" style="left: {{$item.x}}px; top: {{$item.y}}px;">{{$item.t}}</text>
+      <div if="{{lampView}}" class="tempCard" style="left: 14px; background-color: {{warmBg}}; border-color: {{warmBd}};" onclick="pickWarm">
+        <text class="tempName">暖白</text>
+        <text if="{{warmSel}}" class="tempMark">✓</text>
+      </div>
+      <div if="{{lampView}}" class="tempCard" style="left: 120px; background-color: {{naturalBg}}; border-color: {{naturalBd}};" onclick="pickNatural">
+        <text class="tempName">自然白</text>
+        <text if="{{naturalSel}}" class="tempMark">✓</text>
+      </div>
+      <div if="{{lampView}}" class="tempCard" style="left: 226px; background-color: {{coolBg}}; border-color: {{coolBd}};" onclick="pickCool">
+        <text class="tempName">冷白</text>
+        <text if="{{coolSel}}" class="tempMark">✓</text>
+      </div>
       <div class="btn" onclick="back"><text class="btnText">返回</text></div>
     </div>
   </div>
@@ -41,18 +51,24 @@
     height: 22px;
     border-radius: 11px;
   }
-  .tseg {
+  .tempCard {
     position: absolute;
-    width: 14px;
-    height: 14px;
+    top: 120px;
+    width: 96px;
+    height: 200px;
+    border-radius: 24px;
+    border: 3px solid #000000;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
-  .tempLabel {
-    position: absolute;
-    width: 100px;
-    height: 30px;
-    text-align: center;
-    color: #4a4a4a;
-    font-size: 20px;
+  .tempName {
+    color: #3a3a3a;
+    font-size: 24px;
+  }
+  .tempMark {
+    color: #3a3a3a;
+    font-size: 28px;
   }
   .preview {
     position: absolute;
@@ -96,8 +112,6 @@
   var RING = 130;
   var PREF_KEY = 'lantern_prefs_v1';
   var TEMP_KEYS = ['warm', 'natural', 'cool'];
-  var TEMP_COLORS = { warm: '#FFD8A8', natural: '#FFF1DC', cool: '#F2F7FF' };
-  var TEMP_NAMES = { warm: '暖白', natural: '自然白', cool: '冷白' };
 
   function easeOut(t) {
     var u = 1 - t;
@@ -137,8 +151,15 @@
       ty: 208,
       segs: [],
       lampView: false,
-      tempSegs: [],
-      tempLabels: []
+      warmBg: '#FFD8A8',
+      naturalBg: '#FFF1DC',
+      coolBg: '#F2F7FF',
+      warmBd: '#000000',
+      naturalBd: '#ffffff',
+      coolBd: '#000000',
+      warmSel: false,
+      naturalSel: true,
+      coolSel: false
     },
     onInit() {
       this._local = { lockColor: false, keepOn: true, lastHue: 0, pendingColor: '', autoMaxBright: true, autoColorLock: true, ecoMode: false, slideBright: true, lampTemp: 'natural', mode: 'color' };
@@ -146,7 +167,7 @@
       this._done = false;
       this.lampView = this.isLamp();
       this.buildWheel();
-      if (this.lampView) { this.buildTemp(); }
+      this.syncTempSel();
       var that = this;
       if (this.isEco()) {
         this.shift = 0;
@@ -193,47 +214,15 @@
       }
       this.segs = arr;
     },
-    buildTemp() {
+    syncTempSel() {
       var S = this.getS();
       var sel = S.lampTemp || 'natural';
-      var arr = [];
-      var labs = [];
-      var cell = 14;
-      var R = 84;
-      for (var gy = 0; gy < 12; gy++) {
-        for (var gx = 0; gx < 12; gx++) {
-          var x0 = 84 + gx * cell;
-          var y0 = 124 + gy * cell;
-          var dx = x0 + 7 - CX;
-          var dy = y0 + 7 - CY;
-          if (dx * dx + dy * dy > R * R) { continue; }
-          var deg = Math.atan2(dy, dx) * 180 / Math.PI;
-          if (deg < 0) { deg += 360; }
-          var s = Math.floor(deg / 120);
-          if (s > 2) { s = 2; }
-          var key = TEMP_KEYS[s];
-          arr.push({
-            x: x0,
-            y: y0,
-            c: TEMP_COLORS[key],
-            op: key === sel ? 1 : 0.28
-          });
-        }
-      }
-      var mids = [60, 180, 300];
-      for (var i = 0; i < 3; i++) {
-        var rad = mids[i] * Math.PI / 180;
-        var lx = CX + Math.cos(rad) * 54;
-        var ly = CY + Math.sin(rad) * 54;
-        var k = TEMP_KEYS[i];
-        labs.push({
-          x: Math.round(lx - 50),
-          y: Math.round(ly - 14),
-          t: TEMP_NAMES[k] + (k === sel ? ' ✓' : '')
-        });
-      }
-      this.tempSegs = arr;
-      this.tempLabels = labs;
+      this.warmSel = sel === 'warm';
+      this.naturalSel = sel === 'natural';
+      this.coolSel = sel === 'cool';
+      this.warmBd = this.warmSel ? '#ffffff' : '#000000';
+      this.naturalBd = this.naturalSel ? '#ffffff' : '#000000';
+      this.coolBd = this.coolSel ? '#ffffff' : '#000000';
     },
     persist() {
       var S = this.getS();
@@ -260,9 +249,12 @@
       if ((S.lampTemp || 'natural') === key) { return; }
       S.lampTemp = key;
       this.persist();
-      this.buildTemp();
+      this.syncTempSel();
       try { vibrator.vibrate({ mode: 'short' }); } catch (e) {}
     },
+    pickWarm() { this.pickTemp(0); },
+    pickNatural() { this.pickTemp(1); },
+    pickCool() { this.pickTemp(2); },
     slideIn() {
       var that = this;
       var t0 = Date.now();
@@ -302,19 +294,8 @@
     },
     onTouchStart(e) {
       if (!this._settled) { return; }
+      if (this.lampView) { return; }
       var p = this.getPoint(e);
-      if (this.lampView) {
-        var tdx = p.clientX - CX;
-        var tdy = p.clientY - CY;
-        if (tdx * tdx + tdy * tdy <= 84 * 84) {
-          var tdeg = Math.atan2(tdy, tdx) * 180 / Math.PI;
-          if (tdeg < 0) { tdeg += 360; }
-          var ts = Math.floor(tdeg / 120);
-          if (ts > 2) { ts = 2; }
-          this.pickTemp(ts);
-        }
-        return;
-      }
       var dx = p.clientX - CX;
       var dy = p.clientY - CY;
       var d = Math.sqrt(dx * dx + dy * dy);
