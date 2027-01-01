@@ -14,12 +14,9 @@
           <text class="rb" style="color: #6EE7D8;">r</text>
         </div>
         <text class="intro">点到哪里，亮到哪里</text>
-        <text class="ver">版本 2.0.1</text>
-        <div class="iconMask">
-          <image class="bigIcon" src="/common/images/logo.png"></image>
-        </div>
+        <text class="ver">版本 2.0.2</text>
       </div>
-      <text class="h2" style="top: 268px;">「Halvamazd」开发</text>
+      <text class="h2" style="top: 268px;">开发组「Halvamazd」</text>
       <text class="note" style="top: 296px;">苦苦子134</text>
       <text class="h2" style="top: 328px;">说明</text>
       <text class="note" style="top: 356px;">目标机型为9 Pro，其他机型未兼容验证</text>
@@ -65,43 +62,26 @@
   .rainbow {
     position: absolute;
     left: 20px;
-    top: 24px;
+    top: 20px;
     flex-direction: row;
     align-items: center;
   }
   .rb {
-    font-size: 28px;
+    font-size: 45px;
   }
   .intro {
     position: absolute;
     left: 20px;
-    top: 66px;
+    top: 86px;
     color: #9a9a9a;
-    font-size: 16px;
+    font-size: 26px;
   }
   .ver {
     position: absolute;
     left: 20px;
-    top: 92px;
+    top: 122px;
     color: #ffffff;
-    font-size: 17px;
-  }
-  .iconMask {
-    position: absolute;
-    left: 156px;
-    top: 38px;
-    width: 186px;
-    height: 186px;
-    border-radius: 93px;
-    overflow: hidden;
-  }
-  .bigIcon {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 320px;
-    height: 320px;
-    opacity: 0.5;
+    font-size: 27px;
   }
   .h2 {
     position: absolute;

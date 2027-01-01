@@ -207,6 +207,9 @@
       this._swOn = this.isLamp() && this.bgColor === '#ffffff' && this.slideOn() && !this._playing;
       this._swLast = 0;
       this._swVal = -1;
+      this._swManual = false;
+      this._swManualPending = false;
+      this._swManualCb = null;
       if (this._swOn) {
         this._swBase = (typeof this._bVal === 'number') ? this._bVal : 255;
         this.refreshBrightness();
@@ -358,6 +361,43 @@
         setMax();
       }
     },
+    ensureSwipeManual(cb) {
+      if (this._swManual) { if (cb) { cb(); } return; }
+      if (this._swManualPending) { this._swManualCb = cb; return; }
+      this._swManualPending = true;
+      this._swManualCb = cb;
+      var that = this;
+      var done = function (ok) {
+        that._swManualPending = false;
+        that._swManual = (ok === true);
+        var f = that._swManualCb;
+        that._swManualCb = null;
+        if (f) { f(); }
+      };
+      try {
+        brightness.getMode({
+          success: function (res) {
+            var m = res && res.mode;
+            if (m === 0) {
+              done(true);
+            } else {
+              try {
+                brightness.setMode({
+                  mode: 0,
+                  success: function () { done(true); },
+                  fail: function () { done(false); }
+                });
+              } catch (e) {
+                done(false);
+              }
+            }
+          },
+          fail: function () { done(false); }
+        });
+      } catch (e) {
+        done(false);
+      }
+    },
     applySwipe(p, force) {
       try {
         if (!this._swOn) { return; }
@@ -373,9 +413,17 @@
         var now = Date.now();
         if (!force && this._swLast && now - this._swLast < 70) { return; }
         this._swLast = now;
-        try {
-          brightness.setValue({ value: val, success: function () {}, fail: function () {} });
-        } catch (e2) {}
+        var that = this;
+        var write = function () {
+          try {
+            brightness.setValue({ value: val, success: function () {}, fail: function () {} });
+          } catch (e2) {}
+        };
+        if (this._swManual) {
+          write();
+        } else {
+          this.ensureSwipeManual(write);
+        }
       } catch (e) {}
     },
     lampTap(x, y) {
