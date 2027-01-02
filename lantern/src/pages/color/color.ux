@@ -2,7 +2,7 @@
   <div class="root" ontouchstart="onTouchStart" ontouchmove="onTouchMove" ontouchend="onTouchEnd">
     <div class="wrap" style="left: {{shift}}px;">
       <text class="title">自定义颜色</text>
-      <div if="{{!lampView}}" class="seg" for="{{segs}}" style="left: {{$item.x}}px; top: {{$item.y}}px; background-color: {{$item.c}};"></div>
+      <image if="{{!lampView}}" class="wheel" src="/common/images/wheel.png"></image>
       <div if="{{!lampView}}" class="preview" style="background-color: {{color}};" onclick="confirm"></div>
       <div if="{{!lampView}}" class="thumb" style="left: {{tx}}px; top: {{ty}}px;"></div>
       <div if="{{lampView}}" class="tempCard" style="left: 14px; background-color: {{warmBg}}; border-color: {{warmBd}};" onclick="pickWarm">
@@ -45,11 +45,12 @@
     color: #ffffff;
     font-size: 28px;
   }
-  .seg {
+  .wheel {
     position: absolute;
-    width: 22px;
-    height: 22px;
-    border-radius: 11px;
+    left: 38px;
+    top: 78px;
+    width: 260px;
+    height: 260px;
   }
   .tempCard {
     position: absolute;
@@ -149,7 +150,6 @@
       color: '#ffd166',
       tx: 168,
       ty: 208,
-      segs: [],
       lampView: false,
       warmBg: '#FFD8A8',
       naturalBg: '#FFF1DC',
@@ -166,7 +166,6 @@
       this._drag = false;
       this._done = false;
       this.lampView = this.isLamp();
-      this.buildWheel();
       this.syncTempSel();
       var that = this;
       if (this.isEco()) {
@@ -197,22 +196,6 @@
     isLamp() {
       var S = this.getS();
       return S && S.mode === 'lamp';
-    },
-    buildWheel() {
-      var arr = [];
-      var N = 48;
-      var R = 115;
-      var D = 22;
-      for (var i = 0; i < N; i++) {
-        var deg = i * 360 / N;
-        var rad = deg * Math.PI / 180;
-        arr.push({
-          x: Math.round(CX + Math.cos(rad) * R - D / 2),
-          y: Math.round(CY + Math.sin(rad) * R - D / 2),
-          c: hsl(deg, 90, 57)
-        });
-      }
-      this.segs = arr;
     },
     syncTempSel() {
       var S = this.getS();
